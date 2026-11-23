@@ -30,7 +30,7 @@ namespace CloudHop
         public int SelectedCharacter => selectedCharacter;
         public bool IsSelectingCharacter => characterSelection != null && characterSelection.activeSelf;
         private TMP_Text scoreLabel, bestLabel, stageLabel, resultScore, progressLabel, audioLabel;
-        private Image chargeFill, progressFill, resultBackground;
+        private Image chargeFill, progressFill;
         private TMP_Text resultTitle;
         private Button continueButton;
         private TMP_Text jumpHint;
@@ -301,10 +301,10 @@ namespace CloudHop
         {
             result.SetActive(true);
             bool clear=state==GameState.StageClear;
-            resultBackground.sprite=assets.Find(clear?"UI_Result_Clear":"UI_Result_GameOver");
             resultTitle.text=clear?UIText.Get("result.clear"):UIText.Get("result.over");
-            resultScore.text=UIText.Get("result.score",scores.Score,scores.Best,
-                clear && stages.IsLastStage?UIText.Get("result.all_clear"):"");
+            resultScore.text=scores.Score.ToString();
+            resultBest.text=UIText.Get("result.best_score",scores.Best);
+            resultRun.text=clear && stages.IsLastStage?UIText.Get("result.all_clear"):"";
             continueButton.gameObject.SetActive(clear);
             continueButton.GetComponentInChildren<TMP_Text>().text=run.Completed?UIText.Get("common.rankings"):stages.IsLastStage?UIText.Get("common.home"):UIText.Get("common.next_stage");
             RenderRunResult();
@@ -431,13 +431,7 @@ namespace CloudHop
             }
             Button(settings.transform,"Settings Back",UIText.Get("common.back"),new Vector2(0,-240),new Vector2(270,74),"UI_Medium_Cream",CloseSettings);
 
-            resultBackground=Picture(result.transform,"UI_Result_GameOver",new Vector2(0,0),new Vector2(760,450));
-            resultTitle=Label(result.transform,UIText.Get("result.over"),new Vector2(0,132),new Vector2(410,62),42,Color.white);
-            resultScore=Label(result.transform,"",new Vector2(0,30),new Vector2(580,90),24,Ink);
-            Button(result.transform,"Result Home",UIText.Get("common.home"),new Vector2(-107,-123),new Vector2(175,66),null,ShowLobby);
-            Button(result.transform,"Retry",UIText.Get("common.retry"),new Vector2(108,-123),new Vector2(194,66),null,RetryOrNewRun);
-            continueButton=Button(result.transform,"Next",UIText.Get("common.next_stage"),new Vector2(0,-285),new Vector2(370,85),"UI_Large_Cyan",
-                ContinueFromResult);
+            BuildResultUI();
         }
         private static Color Ink => new Color(.1f,.17f,.35f);
         private GameObject Screen(string name,bool dim)

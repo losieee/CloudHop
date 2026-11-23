@@ -5,7 +5,7 @@ namespace CloudHop
 {
     public sealed partial class GameUI
     {
-        private TMP_Text coinCount, resultCoins, collectionGoal, collectionNotice;
+        private TMP_Text coinCount, collectionGoal, collectionNotice;
         private GameObject coinPanel, resultCoinPanel;
         private GameObject CoinPanel(Transform parent, Vector2 position, out TMP_Text count)
         {
@@ -22,16 +22,8 @@ namespace CloudHop
             coinPanel = CoinPanel(hud.transform, new Vector2(430, 330), out coinCount);
             coinPanel.GetComponent<Image>().enabled=false;
             coinCount.color=Color.white;coinCount.outlineWidth=.15f;
-            resultCoinPanel = CoinPanel(result.transform, new Vector2(0, -62), out resultCoins);
-            resultCoinPanel.transform.localScale = Vector3.one;
-            resultCoinPanel.GetComponent<Image>().enabled=false;
-            resultCoins.rectTransform.sizeDelta=new Vector2(680,50);
-            resultCoins.rectTransform.anchoredPosition=Vector2.zero;
-            resultCoins.fontSize=resultCoins.fontSizeMax=16;
-            resultCoins.fontSizeMin=14;
-            resultCoinPanel.GetComponent<RectTransform>().anchoredPosition=new Vector2(0,-54);
-            resultCoinPanel.transform.GetChild(0).gameObject.SetActive(false);
-            collectionGoal=Label(hud.transform,"",new Vector2(0,275),new Vector2(340,30),18,Ink);
+            BuildResultCollection();
+            collectionGoal=Label(hud.transform,"",new Vector2(0,275),new Vector2(430,30),18,Ink);
             collectionNotice=Label(hud.transform,"",new Vector2(0,215),new Vector2(600,40),24,Color.white);
         }
         private void UpdateCoinUI()
@@ -44,7 +36,10 @@ namespace CloudHop
                 collectionGoal.text=UIText.Get("collect.goal",collection.Crystals);
                 collectionGoal.color=collection.CanFinish?new Color(.03f,.34f,.36f):Ink;
                 collectionNotice.text=Time.time<collection.NoticeUntil?collection.Notice:"";
-                resultCoins.text=UIText.Get("collect.result",collection.SilverCount,collection.GoldCount,collection.Crystals,UIText.Get("collect.medal."+collection.Medal));
+                resultItemCounts[0].text=collection.SilverCount.ToString();
+                resultItemCounts[1].text=collection.GoldCount.ToString();
+                resultItemCounts[2].text=collection.Crystals+" / 3";
+                resultMedal.text=UIText.Get("collect.medal."+collection.Medal);
             }
             collectionGoal.gameObject.SetActive(visible);collectionNotice.gameObject.SetActive(visible);
         }

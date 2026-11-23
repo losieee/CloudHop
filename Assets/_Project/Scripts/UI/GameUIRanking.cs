@@ -46,7 +46,7 @@ namespace CloudHop
         }
         private void UpdateRunUI()
         {
-            runLabel.text=run.Active || run.Completed ? UIText.Get("hud.run",run.Nickname,TimedRun.Format(run.Seconds)) : UIText.Get("hud.practice").Split('¡¤')[0].Trim();
+            runLabel.text=run.Active || run.Completed ? UIText.Get("hud.run",run.Nickname,TimedRun.Format(run.Seconds)) : UIText.Get("hud.practice").Split('Â·')[0].Trim();
         }
         private void RecordStageClear(GameState state)
         {
@@ -60,7 +60,7 @@ namespace CloudHop
             retry.GetComponentInChildren<TMP_Text>().text=run.Completed ? UIText.Get("result.new_run") : UIText.Get("common.retry");
             resultScore.richText=false;
             if(run.Active || run.Completed)
-                resultScore.text=UIText.Get("result.run",run.Nickname,TimedRun.Format(run.Seconds),
+                resultRun.text=UIText.Get("result.run",run.Nickname,TimedRun.Format(run.Seconds),
                     run.Completed ? finalRank>0 ? UIText.Get("result.rank",finalRank) : UIText.Get("result.outside_top") : UIText.Get("result.retry_hint"));
         }
         private void RetryOrNewRun()

@@ -1,5 +1,5 @@
 {
-    "sourceHash": "8C02B6EB7A4CCAA5F43A6EF98E64C3E741CE40F70B647AB436999C3739FF633E",
+    "sourceHash": "8E491DBD24979F6B4BCCF3A68E7D731FF6EA2EA90BB1E3022D8850650CB3D819",
     "entries": [
         {
             "key": "common.start",
@@ -295,7 +295,7 @@
         },
         {
             "key": "collect.goal",
-            "text": "하늘 결정 {0}/3 · 1개 이상 모아 골인"
+            "text": "크리스탈 {0}/3 · 1개 이상 모아 골인"
         },
         {
             "key": "collect.gold",
@@ -303,19 +303,19 @@
         },
         {
             "key": "collect.crystal",
-            "text": "하늘 결정 획득! {0}/3"
+            "text": "크리스탈 획득! {0}/3"
         },
         {
             "key": "collect.complete",
-            "text": "하늘 결정 {0}/3 · 완전 수집!"
+            "text": "크리스탈 {0}/3 · 완전 수집!"
         },
         {
             "key": "collect.recall",
-            "text": "놓친 하늘 결정이 골인 지점으로 돌아왔어요!"
+            "text": "놓친 크리스탈이 골인 지점으로 돌아왔어요!"
         },
         {
             "key": "collect.result",
-            "text": "은화 {0}  ·  금화 {1}  ·  결정 {2}/3\n수집 메달: {3}"
+            "text": "은화 {0}  ·  금화 {1}  ·  크리스탈 {2}/3\n수집 메달: {3}"
         },
         {
             "key": "collect.medal.0",
@@ -348,6 +348,34 @@
         {
             "key": "lobby.menu_close",
             "text": "메뉴 접기"
+        },
+        {
+            "key": "result.current_score",
+            "text": "현재 점수"
+        },
+        {
+            "key": "result.best_score",
+            "text": "최고 점수  {0}"
+        },
+        {
+            "key": "result.item",
+            "text": "획득 아이템"
+        },
+        {
+            "key": "result.amount",
+            "text": "획득량"
+        },
+        {
+            "key": "result.silver",
+            "text": "은코인"
+        },
+        {
+            "key": "result.gold",
+            "text": "황금코인"
+        },
+        {
+            "key": "result.crystal",
+            "text": "크리스탈"
         }
     ]
 }
