@@ -57,6 +57,7 @@ namespace CloudHop
             run=new TimedRun(()=>Time.realtimeSinceStartupAsDouble);
             Build();
             BuildRankingUI();
+            BuildLobbyMenu();
             BuildComboUI();
             BuildHudSkin();
             BuildCoinUI();
@@ -96,6 +97,7 @@ namespace CloudHop
             if(Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if(settings.activeSelf)CloseSettings();
+                else if(IsLobby && lobbyMenuOpen)SetLobbyMenu(false);
                 else if(pause.activeSelf)Resume();
                 else if(selection.activeSelf || characterSelection.activeSelf || nameEntry.activeSelf || rankingScreen.activeSelf)ShowLobby();
                 else if(playing && !result.activeSelf)Pause();
@@ -123,6 +125,7 @@ namespace CloudHop
             foreach(var course in FindObjectsByType<StageCourse>(FindObjectsInactive.Include,FindObjectsSortMode.None))course.gameObject.SetActive(false);
             HideScreens();
             lobby.SetActive(true); CloudAudio.Theme("Lobby");
+            SetLobbyMenu(false);
             FocusButton(lobby,"Start");
         }
         private void QuitGame()
@@ -216,7 +219,7 @@ namespace CloudHop
         {
             settings.SetActive(false);
             settingsReturn.SetActive(true);
-            FocusButton(settingsReturn,settingsReturn == lobby ? "Settings" : "Pause Settings");
+            FocusButton(settingsReturn,settingsReturn == lobby ? "Lobby Options/Settings" : "Pause Settings");
         }
         private void ApplyAudio()
         {
@@ -339,7 +342,14 @@ namespace CloudHop
             var hero=Picture(lobby.transform,null,new Vector2(-280,-10),new Vector2(240,330));
             lobbyHero=hero;
             hero.sprite=assets.characters[selectedCharacter].sprite;
-            Button(lobby.transform,"Start",UIText.Get("common.start"),new Vector2(260,30),new Vector2(370,74),"UI_Large_Cyan",ShowNameEntry);
+            var start = Button(lobby.transform,"Start",UIText.Get("common.start"),new Vector2(260,25),new Vector2(450,130),"UI_Medium_Cream",ShowNameEntry);
+            var startLabel = start.GetComponentInChildren<TMP_Text>();
+            startLabel.fontSize = startLabel.fontSizeMax = 40;
+            startLabel.fontSizeMin = 34;
+            var startColors = start.colors;
+            startColors.highlightedColor = startColors.selectedColor = Color.white;
+            startColors.pressedColor = new Color(.96f,.94f,.82f);
+            start.colors = startColors;
             Button(lobby.transform,"Stages",UIText.Get("lobby.practice"),new Vector2(260,-55),new Vector2(370,74),"UI_Large_White",ShowStages);
             Button(lobby.transform,"Settings",UIText.Get("common.settings"),new Vector2(260,-140),new Vector2(370,74),"UI_Large_White",()=>ShowSettings(lobby));
             Button(lobby.transform,"Quit",UIText.Get("lobby.quit"),new Vector2(260,-310),new Vector2(370,74),"UI_Large_White",QuitGame);

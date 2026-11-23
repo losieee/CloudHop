@@ -1,5 +1,5 @@
 {
-    "sourceHash": "AE2BFD5807CB866BE1B4B71DF2D80328F2807510B68E4031A5842843BB955234",
+    "sourceHash": "8C02B6EB7A4CCAA5F43A6EF98E64C3E741CE40F70B647AB436999C3739FF633E",
     "entries": [
         {
             "key": "common.start",
@@ -340,6 +340,14 @@
         {
             "key": "settings.res_size",
             "text": "해상도 · {0} × {1}"
+        },
+        {
+            "key": "lobby.menu",
+            "text": "메뉴 열기"
+        },
+        {
+            "key": "lobby.menu_close",
+            "text": "메뉴 접기"
         }
     ]
 }

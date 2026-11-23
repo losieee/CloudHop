@@ -117,6 +117,13 @@
 - GameUITests, PlatformTests(3), HudSkinTests, ComboPresentationTests 총 6개 통과.
 2026-10-24 후속: 상단 진행/하단 충전 게이지에 CloudMeter 리소스 복원. 간소화된 정보 배치 유지. HudSkinTests 및 PC 빌드 성공.
 
+## 로비 버튼 위계와 접이식 메뉴 (2026-11-19)
+- 크리스탈 리소스 Resources/Collectibles/Crystal.png를 투명 배경의 입체적인 청록/청색 보석으로 교체. 1254×1254 RGBA, PPU 1672로 기존 96/128과 같은 스프라이트 크기(0.75 유닛) 유지. GUID와 로딩 경로 유지, 수집 판정/보상 규칙 변경 없음.
+- 시작하기는 사용자가 지정한 뒤로 버튼과 같은 원본 UI_Medium_Cream(450×130, 글자 최대 40)을 사용. 추가 색상/광채 효과 없이 원본 색과 비율 유지, 글자만 시작하기로 표시. 나머지는 기존 하늘색 구름 버튼 사용. 메뉴 열기(270×64)를 선택하면 연습/설정/기록 순위/게임 종료의 작은 2×2 버튼으로 표시.
+- GameUILobbyMenu가 메뉴 상태를 관리. 접힌 메뉴는 CanvasGroup으로 포인터·키보드 선택을 차단. 다시 누르거나 Esc로 접기, 로비로 돌아오면 초기화, 설정에서 돌아오면 설정 버튼에 포커스 복귀.
+- UITexts.xlsx에 lobby.menu / lobby.menu_close 추가 후 Unity 임포터로 JSON 재생성. 기존 문구 값 유지.
+- LobbyMenuTests 및 UITextTests 총 7개 통과. 1920×1080 / 1024×768의 접힘·펼침 화면 확인. 결과 Logs/lobby-menu-tests.xml, 화면 UIPreview/lobby-primary-*.png 및 lobby-options-*.png. 새 배포 빌드는 생성하지 않음.
+
 ## 3스테이지 성 회랑 발판 / 마법 봉인 (2026-11-16)
 - 기존 CastleGallery 런타임 테마 적용 시 발판을 두꺼운 석조형(0.8) / 얇은 선반형(0.28)으로 구분. 시작·종점·폭 2.4 이상·인덱스 3의 배수는 두꺼운 형태, 나머지는 얇은 형태. 이동/붕괴 발판에도 동일한 두께 표현 적용.
 - 충돌체는 아래쪽으로만 두께를 변경하므로 착지면 높이와 발판 폭은 유지. 기본 스프라이트는 기존 Resources/GalleryLedge 사용.
