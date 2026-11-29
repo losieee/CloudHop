@@ -25,16 +25,9 @@ namespace CloudHop
         }
         private Button ResultButton(string name,string text,Vector2 at,Vector2 size,bool primary,System.Action action)
         {
-            var button=Button(result.transform,name,text,at,size,null,action);
-            button.GetComponent<Image>().enabled=false;
-            var background=Rounded(button.transform,"Button Face",Vector2.zero,size,
-                primary?new Color(.20f,.45f,.88f):new Color(.88f,.92f,.98f),16);
-            background.SetAsFirstSibling();
-            var face=background.GetComponent<RoundedPanel>();
-            face.raycastTarget=true;
-            button.targetGraphic=face;
+            var button=Button(result.transform,name,text,at,size,primary ? "UI_Large_Cyan" : "UI_Large_White",action);
             var label=button.GetComponentInChildren<TMP_Text>();
-            label.color=primary?Color.white:Ink;
+            label.color=Ink;
             label.fontSize=label.fontSizeMax=23;label.fontSizeMin=19;label.outlineWidth=0;
             label.fontMaterial.DisableKeyword("UNDERLAY_ON");
             return button;
@@ -43,6 +36,7 @@ namespace CloudHop
         {
             Rounded(result.transform,"Result Shadow",new Vector2(0,-7),new Vector2(680,700),new Color(.02f,.05f,.12f,.22f),32);
             Rounded(result.transform,"Result Card",Vector2.zero,new Vector2(680,700),new Color(.98f,.99f,1f),32);
+            Picture(result.transform,"UI_Banner_Cream_Blank",new Vector2(0,285),new Vector2(650,100));
             resultTitle=ResultText(result.transform,"Result Title",UIText.Get("result.over"),new Vector2(0,285),new Vector2(590,48),32,Ink);
             ResultText(result.transform,"Score Caption",UIText.Get("result.current_score"),new Vector2(0,226),new Vector2(500,28),18,ResultMuted);
             resultScore=ResultText(result.transform,"Current Score","0",new Vector2(0,165),new Vector2(590,90),68,Ink);

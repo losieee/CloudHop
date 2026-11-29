@@ -28,7 +28,7 @@ namespace CloudHop
         }
         private void BuildHudSkin()
         {
-            var panel = Art(hud.transform, "InfoPanel", new Vector2(0,310), new Vector2(380,120));
+            var panel = Art(hud.transform, "InfoPanel", new Vector2(0,325), new Vector2(380,88));
             panel.transform.SetAsFirstSibling();
             stageLabel.rectTransform.anchoredPosition = new Vector2(0,341);
             stageLabel.rectTransform.sizeDelta = new Vector2(245,34);

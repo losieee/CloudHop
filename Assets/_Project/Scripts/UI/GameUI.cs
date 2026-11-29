@@ -97,7 +97,6 @@ namespace CloudHop
             if(Keyboard.current!=null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
                 if(settings.activeSelf)CloseSettings();
-                else if(IsLobby && lobbyMenuOpen)SetLobbyMenu(false);
                 else if(pause.activeSelf)Resume();
                 else if(selection.activeSelf || characterSelection.activeSelf || nameEntry.activeSelf || rankingScreen.activeSelf)ShowLobby();
                 else if(playing && !result.activeSelf)Pause();
@@ -125,7 +124,6 @@ namespace CloudHop
             foreach(var course in FindObjectsByType<StageCourse>(FindObjectsInactive.Include,FindObjectsSortMode.None))course.gameObject.SetActive(false);
             HideScreens();
             lobby.SetActive(true); CloudAudio.Theme("Lobby");
-            SetLobbyMenu(false);
             FocusButton(lobby,"Start");
         }
         private void QuitGame()
