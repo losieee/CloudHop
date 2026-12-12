@@ -6,6 +6,7 @@ namespace CloudHop
     public sealed partial class GameUI
     {
         private TMP_Text resultBest, resultRun, resultMedal;
+        private Button retryButton;
         private readonly TMP_Text[] resultItemCounts = new TMP_Text[3];
         private static readonly Color ResultMuted = new Color(.40f,.46f,.57f);
         private RectTransform Rounded(Transform parent,string name,Vector2 at,Vector2 size,Color color,float radius=24)
@@ -44,9 +45,30 @@ namespace CloudHop
             resultRun=ResultText(result.transform,"Run Summary","",new Vector2(0,60),new Vector2(590,62),16,ResultMuted);
             resultRun.richText=false;
             resultMedal=ResultText(result.transform,"Collection Medal","",new Vector2(0,-199),new Vector2(590,28),16,ResultMuted);
-            ResultButton("Result Home",UIText.Get("common.home"),new Vector2(-146,-255),new Vector2(274,54),false,ShowLobby);
-            ResultButton("Retry",UIText.Get("common.retry"),new Vector2(146,-255),new Vector2(274,54),true,RetryOrNewRun);
-            continueButton=ResultButton("Next",UIText.Get("common.next_stage"),new Vector2(0,-316),new Vector2(566,42),false,ContinueFromResult);
+            continueButton=ResultButton("Next",UIText.Get("common.next_stage"),new Vector2(-146,-255),new Vector2(274,60),true,ContinueFromResult);
+            retryButton=ResultButton("Retry",UIText.Get("common.retry"),new Vector2(146,-255),new Vector2(274,60),false,RetryOrNewRun);
+
+            var home=ResultText(result.transform,"Result Home",UIText.Get("result.home"),new Vector2(0,-314),new Vector2(204,48),20,new Color(.24f,.35f,.52f));
+            home.raycastTarget=true;
+            home.fontStyle |= FontStyles.Underline;
+            var link=home.gameObject.AddComponent<Button>();
+            link.targetGraphic=home;
+            var colors=link.colors;
+            colors.highlightedColor=colors.selectedColor=new Color(.42f,.92f,1f);
+            colors.pressedColor=new Color(.28f,.64f,.85f);
+            link.colors=colors;
+            link.onClick.AddListener(()=>{ CloudAudio.Cue("beltHandle1",.32f); ShowLobby(); });
+        }
+
+        private void ArrangeResultActions(bool clear)
+        {
+            bool paired = clear && (!stages.IsLastStage || run.Completed);
+            continueButton.gameObject.SetActive(paired);
+            continueButton.GetComponentInChildren<TMP_Text>(true).text=UIText.Get(run.Completed ? "common.rankings" : "common.next_stage");
+            retryButton.GetComponentInChildren<TMP_Text>().text=UIText.Get(run.Completed ? "result.new_run" : "common.retry");
+            ((RectTransform)retryButton.transform).anchoredPosition=new Vector2(paired ? 146 : 0,-255);
+            retryButton.image.sprite=assets.Find(paired ? "UI_Large_White" : "UI_Large_Cyan");
+            FocusButton(result,paired ? "Next" : "Retry");
         }
         private void BuildResultCollection()
         {

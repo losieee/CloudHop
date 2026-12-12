@@ -1,5 +1,5 @@
 {
-    "sourceHash": "8E491DBD24979F6B4BCCF3A68E7D731FF6EA2EA90BB1E3022D8850650CB3D819",
+    "sourceHash": "0A63E2879614C78D46921203C5567A6A1A42C52BDAA3D3729F2F957CDD85665A",
     "entries": [
         {
             "key": "common.start",
@@ -376,6 +376,10 @@
         {
             "key": "result.crystal",
             "text": "크리스탈"
+        },
+        {
+            "key": "result.home",
+            "text": "로비로 가기"
         }
     ]
 }

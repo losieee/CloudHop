@@ -49,6 +49,11 @@ namespace CloudHop.Tests
             Assert.IsNotNull(card,"Rounded card needs a CanvasRenderer");
             var mesh=card.GetMesh();
             Assert.Greater(mesh.vertexCount,4,"The card must draw its rounded geometry");
+            var home=GameObject.Find("Result Home");
+            Assert.AreEqual("로비로 가기",home.GetComponent<TMP_Text>().text);
+            Assert.IsNull(home.GetComponent<Image>());
+            Assert.IsNull(GameObject.Find("Next"));
+            Assert.AreEqual(0,GameObject.Find("Retry").GetComponent<RectTransform>().anchoredPosition.x);
             GameUITests.Capture("result-modern-1920",1920,1080);
             GameUITests.Capture("result-modern-1024",1024,768);
             Click("Retry");yield return null;
@@ -67,6 +72,11 @@ namespace CloudHop.Tests
             player.ResetPlayer(new Vector3(finish.center.x,finish.max.y+.48f,0));
             yield return WaitFor(game,GameState.StageClear);
             Assert.IsNotNull(GameObject.Find("Next"));
+            var nextAt=GameObject.Find("Next").GetComponent<RectTransform>().anchoredPosition;
+            var retryAt=GameObject.Find("Retry").GetComponent<RectTransform>().anchoredPosition;
+            Assert.AreEqual(nextAt.y,retryAt.y);
+            Assert.Less(nextAt.x,retryAt.x);
+            Assert.Less(GameObject.Find("Result Home").GetComponent<RectTransform>().anchoredPosition.y,nextAt.y);
             GameUITests.Capture("result-modern-clear",1920,1080);
             Click("Next");yield return null;Assert.AreEqual(1,stages.CurrentIndex);
         }

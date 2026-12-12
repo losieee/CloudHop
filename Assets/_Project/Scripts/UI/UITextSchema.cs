@@ -21,6 +21,7 @@ namespace CloudHop
             { "lobby.ranking", 0 },
             { "lobby.quit", 0 },
             { "lobby.menu", 0 },
+            { "result.home", 0 },
             { "result.current_score", 0 },
             { "result.best_score", 1 },
             { "result.item", 0 },

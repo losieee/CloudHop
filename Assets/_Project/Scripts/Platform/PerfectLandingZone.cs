@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace CloudHop
 {
@@ -29,6 +29,11 @@ namespace CloudHop
         }
         public void Configure(float fraction) => Fraction = Mathf.Clamp(fraction, .2f, .7f);
         public bool Contains(float playerCenterX) => Mathf.Abs(playerCenterX - surface.bounds.center.x) <= HalfWidth;
+        public void SetMarkerVisible(bool visible)
+        {
+            marker.forceRenderingOff = !visible;
+            target.forceRenderingOff = !visible;
+        }
         public void Pulse() => flash = .32f;
         private void LateUpdate()
         {

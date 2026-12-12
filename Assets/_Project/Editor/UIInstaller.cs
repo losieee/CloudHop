@@ -16,7 +16,9 @@ namespace CloudHop.Editor
                     path=path.Replace(Path.DirectorySeparatorChar,'/');
                     var importer=(TextureImporter)AssetImporter.GetAtPath(path);
                     importer.textureType=TextureImporterType.Sprite;
-                    importer.spriteImportMode=SpriteImportMode.Single;
+                    // Preserve the banner slice that excludes its transparent top and bottom margins.
+                    importer.spriteImportMode=path == root+"Art/UI/Title/UI_Banner_Cream_Blank.png"
+                        ? SpriteImportMode.Multiple : SpriteImportMode.Single;
                     importer.alphaIsTransparency=true;
                     importer.mipmapEnabled=false;
                     importer.maxTextureSize=2048;

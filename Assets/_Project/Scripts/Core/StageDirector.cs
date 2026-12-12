@@ -19,6 +19,8 @@ namespace CloudHop
 
         private Sprite gateSprite;
         public Transform CastleGate { get; private set; }
+        public CastleDoors Doors { get; private set; }
+        public Camera GameCamera => gameCamera;
 
         private void CreateCastleGate()
         {
@@ -35,6 +37,7 @@ namespace CloudHop
             CastleGate.position = new Vector3(bounds.center.x, bounds.max.y - .06f, 0);
             renderer.sprite = gateSprite;
             renderer.sortingOrder = -15;
+            Doors = CastleGate.gameObject.AddComponent<CastleDoors>();
         }
 
         private void OnDestroy()

@@ -29,9 +29,18 @@ namespace CloudHop.Tests {
     var items=c.GetComponentsInChildren<CloudCoin>();
     Assert.AreEqual(3,items.Count(x=>x.IsCrystal));
     var gold=items.First(x=>x.Value==5);var collider=player.GetComponent<Collider2D>();
-    gold.SendMessage("OnTriggerEnter2D",collider);gold.SendMessage("OnTriggerEnter2D",collider);
-    Assert.AreEqual(1,player.Combo.BoostCharges);Assert.AreEqual(1,c.GoldCount);Assert.AreEqual(5,c.Collected);
+    var glints=gold.GetComponentsInChildren<SpriteRenderer>().Where(r=>r.sprite==CloudCoinArt.Glint).ToArray();
+    Assert.AreEqual(2,glints.Length);
     var silver=items.First(x=>x.Value==1);
+    Assert.IsNull(silver.transform.Find("Gold glint"));
+    var idleSilver=silver.transform.position;
+    var shineSize=glints[0].transform.localScale;
+    yield return Wait(.18f);
+    Assert.AreEqual(idleSilver,silver.transform.position);
+    Assert.AreNotEqual(shineSize,glints[0].transform.localScale);
+    gold.SendMessage("OnTriggerEnter2D",collider);gold.SendMessage("OnTriggerEnter2D",collider);
+    Assert.IsTrue(glints.All(r=>!r.enabled));
+    Assert.AreEqual(1,player.Combo.BoostCharges);Assert.AreEqual(1,c.GoldCount);Assert.AreEqual(5,c.Collected);
     Time.timeScale=0;silver.SendMessage("OnTriggerEnter2D",collider);Assert.IsFalse(silver.Collected);Time.timeScale=1;
     silver.SendMessage("OnTriggerEnter2D",collider);silver.SendMessage("OnTriggerEnter2D",collider);
     Assert.AreEqual(1,c.SilverCount);Assert.AreEqual(6,c.Collected);
@@ -42,6 +51,7 @@ namespace CloudHop.Tests {
     Assert.AreEqual(3,c.Crystals);Assert.IsTrue(c.CompleteCollection);
     yield return null;GameUITests.Capture("collect-rewards-"+stage,1920,1080);
     game.Retry();Assert.AreEqual(0,c.Collected);Assert.AreEqual(0,c.Crystals);Assert.AreEqual(0,player.Combo.BoostCharges);
+    Assert.IsTrue(glints.All(r=>r.enabled));
     if(stage==0){
      var gem=items.First(x=>x.IsCrystal);
      player.ResetPlayer(gem.transform.position+Vector3.left*1.4f);

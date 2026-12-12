@@ -73,6 +73,8 @@ namespace CloudHop
         }
         private void OnDestroy()
         {
+            ResetEntrance();
+            foreach (var frame in arrivalFrames) if (frame != null) Destroy(frame);
             DisposeComboUI();
             if(game!=null)game.StateChanged-=StateChanged;
             if(whiteSprite!=null)Destroy(whiteSprite);
@@ -118,6 +120,7 @@ namespace CloudHop
         {
             run.Cancel();
             pendingNickname=null;
+            ResetEntrance();
             playing=false;
             Freeze();
             player.gameObject.SetActive(false);
@@ -231,54 +234,13 @@ namespace CloudHop
             PlayerPrefs.Save();
             ApplyAudio();
         }
-        private Coroutine castleEntrance;
-        private SpriteRenderer playerArt;
-        private SpriteRenderer entranceArt;
-
-        private void ResetEntrance()
-        {
-            if (castleEntrance != null) StopCoroutine(castleEntrance);
-            castleEntrance = null;
-            if (playerArt != null) playerArt.forceRenderingOff = false;
-            if (entranceArt != null) Destroy(entranceArt.gameObject);
-        }
-
-        private System.Collections.IEnumerator EnterCastle()
-        {
-            var start = playerArt.transform.position;
-            var size = playerArt.transform.lossyScale;
-            var destination = stages.CastleGate.position + Vector3.up * 2.1f;
-            entranceArt = new GameObject("Entering Castle").AddComponent<SpriteRenderer>();
-            entranceArt.sprite = playerArt.sprite;
-            entranceArt.sharedMaterial = playerArt.sharedMaterial;
-            entranceArt.flipX = playerArt.flipX;
-            entranceArt.sortingLayerID = playerArt.sortingLayerID;
-            entranceArt.sortingOrder = Mathf.Max(40, playerArt.sortingOrder);
-            entranceArt.transform.rotation = playerArt.transform.rotation;
-            playerArt.forceRenderingOff = true;
-            float elapsed = 0f;
-            while (elapsed < 1.05f)
-            {
-                float t = Mathf.SmoothStep(0f, 1f, elapsed / 1.05f);
-                entranceArt.transform.position = Vector3.Lerp(start, destination, t)
-                    + Vector3.up * (.065f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 4f)));
-                entranceArt.transform.localScale = size * Mathf.Lerp(1f, .30f, t);
-                var color = playerArt.color;
-                color.a *= 1f - Mathf.InverseLerp(.55f, 1f, t);
-                entranceArt.color = color;
-                yield return null;
-                elapsed += Time.unscaledDeltaTime;
-            }
-            Destroy(entranceArt.gameObject);
-            castleEntrance = null;
-            ShowResult(GameState.StageClear);
-        }
 
         private void StateChanged(GameState state)
         {
             if (state == GameState.Ready) ResetEntrance();
             if(!playing || (state!=GameState.GameOver && state!=GameState.StageClear))return;
-            CloudAudio.Cue(state == GameState.GameOver ? "dropLeather" : stages.CurrentIndex == 1 ? "doorOpen_1" : "handleCoins", .55f); RecordStageClear(state);
+            CloudAudio.Cue(state == GameState.GameOver ? "dropLeather" : "handleCoins", .55f);
+            RecordStageClear(state);
             Freeze();
             pause.SetActive(false);
             settings.SetActive(false);
@@ -303,10 +265,8 @@ namespace CloudHop
             resultScore.text=scores.Score.ToString();
             resultBest.text=UIText.Get("result.best_score",scores.Best);
             resultRun.text=clear && stages.IsLastStage?UIText.Get("result.all_clear"):"";
-            continueButton.gameObject.SetActive(clear);
-            continueButton.GetComponentInChildren<TMP_Text>().text=run.Completed?UIText.Get("common.rankings"):stages.IsLastStage?UIText.Get("common.home"):UIText.Get("common.next_stage");
             RenderRunResult();
-            FocusButton(result,clear ? "Next" : "Retry");
+            ArrangeResultActions(clear);
         }
 
         private void Build()

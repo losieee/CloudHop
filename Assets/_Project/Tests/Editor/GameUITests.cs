@@ -81,9 +81,18 @@ namespace CloudHop.Tests
             while(game.State!=GameState.StageClear && Time.realtimeSinceStartup<deadline)yield return null;
             Assert.AreEqual(GameState.StageClear,game.State);
             Assert.IsNotNull(GameObject.Find("Entering Castle"));
-            yield return new WaitForSecondsRealtime(.35f);
+            var actor = GameObject.Find("Entering Castle").GetComponent<SpriteRenderer>();
+            deadline = Time.realtimeSinceStartup + 6;
+            while (actor && actor.sprite.name != "Victory" && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.AreEqual("Victory", actor.sprite.name);
             Capture("castle-entrance",1600,900);
-            yield return new WaitForSecondsRealtime(.85f);
+            bool walked = false;
+            while (actor && Time.realtimeSinceStartup < deadline)
+            {
+                walked |= actor.sprite.name.StartsWith("Walk ");
+                yield return null;
+            }
+            Assert.IsTrue(walked);
             Assert.IsNull(GameObject.Find("Entering Castle"));
             yield return null;Capture("07-clear");
             Click("Next");yield return new WaitForSeconds(.3f);

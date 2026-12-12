@@ -6,13 +6,13 @@ namespace CloudHop
     public sealed class DashWall : MonoBehaviour
     {
         private readonly Transform[] pieces = new Transform[3];
-        private readonly Vector3[] homes = new Vector3[3];
+        private WallShatterEffects shatter;
         private BoxCollider2D barrier, solid;
         private float height;
         private Platform landingPlatform;
         private Sprite shard;
         private Texture2D texture;
-        private float elapsed;
+        private Color stone, joint, highlight;
         private bool broken;
 
         public static void Place(StageCourse course, int start)
@@ -26,6 +26,8 @@ namespace CloudHop
                 Mathf.Min(from.max.y, to.max.y) - 1.6f, 0);
             wall.height = from.max.y + 1.7f - wall.transform.position.y;
             wall.landingPlatform = course.Platforms[start + 1];
+            if (!course.TryGetComponent(out wall.shatter))
+                wall.shatter = course.gameObject.AddComponent<WallShatterEffects>();
             wall.Build(course.Definition.difficulty == "HARD");
         }
 
@@ -36,9 +38,9 @@ namespace CloudHop
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             var pixels = new Color[size * size];
-            Color stone = palace ? new Color(.79f,.82f,.91f) : new Color(.49f,.57f,.65f);
-            Color joint = palace ? new Color(.25f,.25f,.40f) : new Color(.18f,.25f,.32f);
-            Color highlight = palace ? new Color(.98f,.96f,.91f) : new Color(.77f,.84f,.88f);
+            stone = palace ? new Color(.79f,.82f,.91f) : new Color(.49f,.57f,.65f);
+            joint = palace ? new Color(.25f,.25f,.40f) : new Color(.18f,.25f,.32f);
+            highlight = palace ? new Color(.98f,.96f,.91f) : new Color(.77f,.84f,.88f);
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
@@ -74,8 +76,8 @@ namespace CloudHop
                 art.sortingOrder = 8;
                 pieces[i] = art.transform;
                 pieces[i].SetParent(transform, false);
-                homes[i] = new Vector3(0, i * height / 3f, 0);
-                pieces[i].localScale = new Vector3(.5f, height / 3f, 1);
+                pieces[i].localPosition = new Vector3(0, i * height / pieces.Length, 0);
+                pieces[i].localScale = new Vector3(.5f, height / pieces.Length, 1);
             }
             barrier = gameObject.AddComponent<BoxCollider2D>();
             barrier.isTrigger = true;
@@ -89,15 +91,13 @@ namespace CloudHop
 
         public void Restore()
         {
+            if (broken) shatter.Clear();
             broken = false;
-            elapsed = 0;
             barrier.enabled = true;
             solid.enabled = true;
             for (int i = 0; i < pieces.Length; i++)
             {
                 pieces[i].gameObject.SetActive(true);
-                pieces[i].localPosition = homes[i];
-                pieces[i].localRotation = Quaternion.identity;
             }
         }
 
@@ -113,23 +113,14 @@ namespace CloudHop
                 player.TryKnockback(new Vector2(-3,4));
                 return;
             }
+            var bounds = solid.bounds;
             broken = true;
             barrier.enabled = false;
             solid.enabled = false;
             player.ReboundFromWall(landingPlatform);
+            foreach (var piece in pieces) piece.gameObject.SetActive(false);
+            shatter.Burst(bounds, other.bounds.center.y, stone, joint, highlight);
             CloudAudio.Cue("chop", .65f);
-        }
-
-        private void Update()
-        {
-            if (!broken || elapsed >= .32f) return;
-            elapsed += Time.deltaTime;
-            for (int i = 0; i < pieces.Length; i++)
-            {
-                pieces[i].localPosition = homes[i] + new Vector3((i-1)*3f+1, 4f-12f*elapsed, 0)*elapsed;
-                pieces[i].Rotate(0,0,(i-1)*240f*Time.deltaTime);
-                if (elapsed >= .32f) pieces[i].gameObject.SetActive(false);
-            }
         }
 
         private void OnDestroy()

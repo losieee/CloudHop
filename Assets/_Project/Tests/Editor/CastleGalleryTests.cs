@@ -75,6 +75,8 @@ namespace CloudHop.Tests
             Object.FindFirstObjectByType<FollowCamera>().enabled = false;
             Time.timeScale = 0;
             Camera.main.transform.position = new Vector3(seals[0].transform.position.x, 1.8f, -10);
+            // Refresh the gallery backdrop after moving the camera to the seal.
+            yield return null;
             GameUITests.Capture("castle-seal-safe", 1920, 1080);
             elapsed.SetValue(clock, 4f); yield return null;
             GameUITests.Capture("castle-seal-warning", 1920, 1080);

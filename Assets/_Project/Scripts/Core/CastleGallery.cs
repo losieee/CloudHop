@@ -65,34 +65,42 @@ namespace CloudHop
             var vertices = new System.Collections.Generic.List<Vector3>();
             var colors = new System.Collections.Generic.List<Color>();
             var triangles = new System.Collections.Generic.List<int>();
-            const int columns = 12;
-            const int rows = 8;
-            // Positions belong to the course; camera movement never moves these light sources.
-            for (int platformIndex = 3; platformIndex < course.Platforms.Length; platformIndex += 6)
+            // Draw an outer glow and several distinct rays in one world-space mesh.
+            // Offsets fan out from the same skylight towards the floor.
+            void Ray(Vector3 source, float length, float drift, float width, float endWidth, Color tint)
             {
-                Vector3 anchor = transform.InverseTransformPoint(course.Platforms[platformIndex].transform.position);
-                int firstVertex = vertices.Count;
-                float direction = (platformIndex / 6 % 2 == 0) ? -1f : 1f;
-                float length = 12f + (platformIndex / 6 % 3);
+                const int rows = 14, columns = 10;
+                int first = vertices.Count;
                 for (int row = 0; row <= rows; row++)
                 {
                     float down = (float)row / rows;
-                    float halfWidth = Mathf.Lerp(.45f, 2.9f, down);
-                    float verticalFade = Mathf.SmoothStep(0, 1, down * 5f)
-                        * (1f - Mathf.SmoothStep(.55f, 1f, down));
-                    for (int column = 0; column <= columns; column++)
+                    float radius = Mathf.Lerp(width, endWidth, down);
+                    float intensity = Mathf.SmoothStep(0,1,down*10f)
+                        * (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1,down)));
+                    for (int col = 0; col <= columns; col++)
                     {
-                        float across = (float)column / columns * 2f - 1f;
-                        float edgeFade = Mathf.Pow(1f - Mathf.Abs(across), 1.6f);
-                        vertices.Add(anchor + new Vector3(direction * down * 2.2f + across * halfWidth,
-                            10f - down * length, 0));
-                        colors.Add(new Color(1f, .92f, .71f, .19f * edgeFade * verticalFade));
-                        if (row == rows || column == columns) continue;
-                        int a = firstVertex + row * (columns + 1) + column;
-                        triangles.Add(a); triangles.Add(a + columns + 1); triangles.Add(a + 1);
-                        triangles.Add(a + 1); triangles.Add(a + columns + 1); triangles.Add(a + columns + 2);
+                        float x = col * 2f / columns - 1;
+                        float feather = 1-Mathf.SmoothStep(0,1,Mathf.Abs(x));
+                        vertices.Add(source + new Vector3(down*drift+x*radius,-down*length,0));
+                        colors.Add(new Color(tint.r,tint.g,tint.b,tint.a*intensity*feather));
+                        if (row == rows || col == columns) continue;
+                        int a = first + row*(columns+1)+col;
+                        triangles.Add(a); triangles.Add(a+columns+1); triangles.Add(a+1);
+                        triangles.Add(a+1); triangles.Add(a+columns+1); triangles.Add(a+columns+2);
                     }
                 }
+            }
+
+            for (int i = 1; i < course.Platforms.Length; i += 4)
+            {
+                Vector3 anchor = transform.InverseTransformPoint(course.Platforms[i].transform.position);
+                float drift = -3.4f - (i/4 % 3)*.8f;
+                Vector3 source = anchor + new Vector3(-.65f*drift,10f,0);
+                Ray(source,15f,drift,1.6f,5.8f,new Color(1f,.69f,.33f,.26f));
+                Ray(source,14f,drift,.60f,2.15f,new Color(1f,.85f,.48f,.48f));
+                Ray(source+Vector3.right*.36f,13f,drift+.42f,.18f,.44f,new Color(1f,.97f,.83f,.52f));
+                Ray(source-Vector3.right*.68f,13.8f,drift-.98f,.22f,.70f,new Color(1f,.85f,.56f,.35f));
+                Ray(source+Vector3.right*1.04f,12f,drift+1.35f,.12f,.26f,new Color(1f,.96f,.82f,.32f));
             }
             lightMesh = new Mesh { name = "Gallery Soft Light Shafts" };
             lightMesh.SetVertices(vertices);
