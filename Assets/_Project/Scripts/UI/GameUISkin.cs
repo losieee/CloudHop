@@ -88,6 +88,19 @@ namespace CloudHop
         private void CompactMeter(Image fill,Vector2 position,Vector2 size)
         {
             var track=(RectTransform)fill.transform.parent;
+            if (fill == progressFill)
+            {
+                track.anchoredPosition = position;
+                track.sizeDelta = size;
+                var progressTrack = track.GetComponent<Image>();
+                progressTrack.sprite = null;
+                progressTrack.type = Image.Type.Simple;
+                progressTrack.color = new Color(.12f, .25f, .38f, .3f);
+                fill.rectTransform.anchorMin = Vector2.zero;
+                fill.rectTransform.anchorMax = Vector2.one;
+                fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
+                return;
+            }
             var frameSize=new Vector2(size.x+80,fill==chargeFill?52:34);
             track.anchoredPosition=position;track.sizeDelta=frameSize;
             var background=track.GetComponent<Image>();background.sprite=HudArt.Get("CloudMeter");background.type=Image.Type.Simple;

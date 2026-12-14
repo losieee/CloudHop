@@ -18,7 +18,7 @@ namespace CloudHop
                 rect.SetParent(options, false);
                 rect.anchoredPosition = positions[i];
                 rect.sizeDelta = i < 2 ? new Vector2(360,74) : new Vector2(194,64);
-                button.GetComponent<Image>().sprite = assets.Find(i < 2 ? "UI_Large_Cyan" : "UI_Large_White");
+                button.GetComponent<Image>().sprite = HudArt.Get(i < 2 ? "LobbyCloudButton" : "LobbyPlainButton");
                 var label = button.GetComponentInChildren<TMP_Text>();
                 label.fontSize = label.fontSizeMax = i < 2 ? 28 : 23;
                 label.fontSizeMin = i < 2 ? 24 : 20;

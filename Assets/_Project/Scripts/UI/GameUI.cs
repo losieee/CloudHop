@@ -296,7 +296,9 @@ namespace CloudHop
                 logo.sprite = assets.lobbyLogo;
             }
             else Label(lobby.transform,UIText.Get("lobby.title"),new Vector2(0,230),new Vector2(510,100),58,Ink);
-            Picture(lobby.transform,"UI_Decoration_Cloud",new Vector2(-280,-180),new Vector2(360,140));
+            var lobbyGround = Picture(lobby.transform,null,new Vector2(-280,-224),new Vector2(360,250));
+            lobbyGround.name = "Lobby Ground";
+            lobbyGround.sprite = HudArt.Get("LobbyGround");
             var hero=Picture(lobby.transform,null,new Vector2(-280,-10),new Vector2(240,330));
             lobbyHero=hero;
             hero.sprite=assets.characters[selectedCharacter].sprite;

@@ -15,6 +15,9 @@ namespace CloudHop
             Vector2 original = new Vector2(2172, 724);
             switch (key)
             {
+                case "LobbyGround": original = new Vector2(1254, 1254); rect = new Rect(120, 245, 1020, 710); break;
+                case "LobbyCloudButton": rect = new Rect(12, 120, 2148, 510); break;
+                case "LobbyPlainButton": rect = new Rect(110, 138, 1950, 450); break;
                 case "CloudMeter": rect = new Rect(24, 217, 2124, 276); break;
                 case "LandingTarget": rect = new Rect(30, 195, 2110, 328); break;
                 case "InfoPanel": rect = new Rect(19, 196, 2134, 367); break;
