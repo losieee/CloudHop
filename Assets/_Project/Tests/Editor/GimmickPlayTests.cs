@@ -40,17 +40,23 @@ namespace CloudHop.Tests
             yield return null;
             var effect = wind.GetComponent<GimmickMotionEffects>();
             Assert.AreEqual(10, effect.VisibleLineCount);
+            var funnel = wind.transform.Find("GimmickArt").GetComponent<SpriteRenderer>();
+            Assert.AreEqual("CloudHop/Hurricane", funnel.sharedMaterial.shader.name);
+            Assert.IsTrue(funnel.sharedMaterial.shader.isSupported);
+            var flow = funnel.sharedMaterial.GetVector("_Flow");
+            Assert.GreaterOrEqual(flow.y, 1f);
             var line = effect.GetComponentInChildren<LineRenderer>();
             float y = line.GetPosition(7).y;
             yield return Wait(0.04f);
             Assert.Greater(line.GetPosition(7).y,y);
+            Assert.Greater(funnel.sharedMaterial.GetVector("_Flow").x, flow.x);
             yield return Until(() => !wind.IsBlowing,6);
             yield return null;
             yield return null;
             Assert.AreEqual(0,effect.VisibleLineCount);
-            game.SelectStage(2);
+            Assert.Less(funnel.sharedMaterial.GetVector("_Flow").y, .2f);
+            var bolt = SpawnLabBolt();
             yield return Wait(0.3f);
-            var bolt = stages.CurrentCourse.GetComponentInChildren<LightningZone>();
             var strike = bolt.GetComponent<GimmickMotionEffects>();
             Assert.AreEqual(0,strike.VisibleLineCount);
             yield return Until(() => bolt.Phase == HazardPhase.Active,6);
@@ -110,6 +116,8 @@ namespace CloudHop.Tests
             Assert.GreaterOrEqual(body.linearVelocity.y,6.99f);
             Assert.AreEqual(5,body.linearVelocity.x,0.001f);
             Assert.IsTrue(wind.IsPushing);
+            var funnel = wind.transform.Find("GimmickArt").GetComponent<SpriteRenderer>();
+            Assert.Greater(funnel.sharedMaterial.GetVector("_Flow").y, 1f);
             Assert.That(wind.Status, Does.Contain("LIFTING"));
             player.ResetPlayer(stages.CurrentCourse.SpawnPosition);
             yield return Until(() => Clock.Elapsed >= 4.8f,6);
@@ -139,12 +147,22 @@ namespace CloudHop.Tests
             player.SetPlayable(false);
             Assert.IsFalse(player.ApplyUpdraft(7));
         }
+        private LightningZone SpawnLabBolt()
+        {
+            // Entering the gallery replaces every bolt with a magic seal. Test the original
+            // lightning on the active lab course before that replacement happens.
+            var source = Object.FindFirstObjectByType<LightningZone>(FindObjectsInactive.Include);
+            var position = stages.CurrentCourse.SpawnPosition + Vector3.up * 6f;
+            var bolt = Object.Instantiate(source, position, Quaternion.identity, stages.CurrentCourse.transform);
+            game.Retry();
+            return bolt;
+        }
+
         [UnityTest]
         public IEnumerator LightningWarnsThenHitsAndClearOrGameOverFreezesClock()
         {
-            game.SelectStage(2);
+            var bolt = SpawnLabBolt();
             yield return Wait(0.3f);
-            var bolt = stages.CurrentCourse.GetComponentInChildren<LightningZone>();
             body.gravityScale = 0;
             // A stationary zero-gravity test body would otherwise sleep and stop trigger-stay callbacks.
             body.sleepMode = RigidbodySleepMode2D.NeverSleep;

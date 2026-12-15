@@ -30,6 +30,33 @@ namespace CloudHop
             sprite.name = key; sprite.hideFlags = HideFlags.DontSave;
             sprites[key] = sprite; return sprite;
         }
+        public static Sprite PortraitGlow
+        {
+            get
+            {
+                if (sprites.TryGetValue("PortraitGlow", out var sprite) && sprite != null) return sprite;
+                const int size = 96;
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                {
+                    name = "Character halo", hideFlags = HideFlags.DontSave, wrapMode = TextureWrapMode.Clamp
+                };
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float radius = new Vector2(x + .5f - size / 2, y + .5f - size / 2).magnitude / (size / 2);
+                    var tint = Color.Lerp(Color.white, new Color(.16f, .84f, 1f), radius * 1.4f);
+                    tint.a = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.24f, 1f, radius));
+                    pixels[y * size + x] = tint;
+                }
+                texture.SetPixels32(pixels);
+                texture.Apply(false, true);
+                sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+                sprite.hideFlags = HideFlags.DontSave;
+                sprites["PortraitGlow"] = sprite;
+                return sprite;
+            }
+        }
         public static Sprite Fill
         {
             get

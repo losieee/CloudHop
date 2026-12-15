@@ -34,10 +34,28 @@ namespace CloudHop.Tests
    p.GetComponent<ChargeInput>().enabled=false;
    for(int i=1;i<=3;i++)p.Combo.Land(i,true);
    yield return null;GameUITests.Capture("combo-ready",1920,1080);
+   var badge=GameObject.Find("BoostBadge");
+   Assert.IsNotNull(badge);
+   Assert.IsNull(badge.transform.Find("InfoPanel"));
+   var count=badge.GetComponentInChildren<TMPro.TMP_Text>();
+   var center=badge.transform.InverseTransformPoint(count.rectTransform.position);
+   Assert.AreEqual(0f,center.x,.01f);
+   Assert.That(center.y,Is.InRange(-47f,-30f));
+   Assert.AreEqual(TMPro.TextAlignmentOptions.Midline,count.alignment);
+   Assert.AreEqual("×1",count.text);
+   foreach(int charges in new[]{6,12})
+   {
+    while(p.Combo.BoostCharges<charges)p.Combo.AddBoost();
+    yield return null;
+    Assert.AreEqual("×"+charges,count.text);
+    GameUITests.Capture("combo-ready-"+charges,charges==6?1920:1024,charges==6?1080:768);
+   }
+   while(p.Combo.BoostCharges>1)p.Combo.ConsumeBoost();
    p.BeginCharge();yield return Delay(.6f);p.ReleaseCharge();
    yield return Delay(.2f);Assert.IsTrue(p.TryUseBoost());
    yield return Delay(.1f);
    yield return null;GameUITests.Capture("combo-boost",1920,1080);
+   Assert.IsFalse(badge.activeSelf);
    Assert.IsNotNull(GameObject.Find("Route Caption 1"), "Safe route caption remains visible while boosting");
    var trail=p.GetComponentInChildren<TrailRenderer>();Assert.IsNotNull(trail);Assert.Greater(trail.positionCount,1);
    Assert.IsTrue(p.TryKnockback(new Vector2(-2,4)));Assert.AreEqual(0,p.Combo.Count);Assert.IsFalse(p.IsBoosting);

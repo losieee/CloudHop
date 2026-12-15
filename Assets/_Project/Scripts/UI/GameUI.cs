@@ -104,8 +104,9 @@ namespace CloudHop
                 else if(playing && !result.activeSelf)Pause();
             }
         }
-        private void HideScreens()
+        private void HideScreens(bool showMidClouds = true)
         {
+            if (midClouds != null) midClouds.SetActive(showMidClouds);
             foreach(var screen in new[]{lobby,selection,hud,pause,settings,result,characterSelection,nameEntry,rankingScreen})screen.SetActive(false);
         }
         private void Freeze()
@@ -125,7 +126,7 @@ namespace CloudHop
             Freeze();
             player.gameObject.SetActive(false);
             foreach(var course in FindObjectsByType<StageCourse>(FindObjectsInactive.Include,FindObjectsSortMode.None))course.gameObject.SetActive(false);
-            HideScreens();
+            HideScreens(showMidClouds: false);
             lobby.SetActive(true); CloudAudio.Theme("Lobby");
             FocusButton(lobby,"Start");
         }
@@ -150,7 +151,7 @@ namespace CloudHop
         {
             pendingStage=stageIndex;
             Freeze();
-            HideScreens();
+            HideScreens(showMidClouds: false);
             characterSelection.SetActive(true);
             SelectCharacter(selectedCharacter);
             FocusButton(characterSelection,"Character "+selectedCharacter);
@@ -160,11 +161,13 @@ namespace CloudHop
             selectedCharacter=Mathf.Clamp(index,0,assets.characters.Length-1);
             PlayerPrefs.SetInt("CloudHop.Character",selectedCharacter);
             PlayerPrefs.Save();
-            lobbyHero.sprite=assets.characters[selectedCharacter].sprite;
+            UpdateLobbyHero();
             for(int i=0;i<characterChoices.Length;i++)
             {
-                selectionMarks[i].SetActive(i == selectedCharacter);
-                characterChoices[i].text=i==selectedCharacter ? UIText.Get("character.selected") : UIText.Get("character.select");
+                bool chosen = i == selectedCharacter;
+                selectionMarks[i].SetActive(chosen);
+                characterChoices[i].color = chosen ? new Color(1f, .85f, .35f) : Color.white;
+                characterChoices[i].rectTransform.anchoredPosition = new Vector2(chosen ? 22 : 0, -172);
             }
         }
         public void StartStage(int index)
@@ -299,9 +302,9 @@ namespace CloudHop
             var lobbyGround = Picture(lobby.transform,null,new Vector2(-280,-224),new Vector2(360,250));
             lobbyGround.name = "Lobby Ground";
             lobbyGround.sprite = HudArt.Get("LobbyGround");
-            var hero=Picture(lobby.transform,null,new Vector2(-280,-10),new Vector2(240,330));
-            lobbyHero=hero;
-            hero.sprite=assets.characters[selectedCharacter].sprite;
+            lobbyHero = Picture(lobbyGround.transform, null, new Vector2(0,59), Vector2.zero);
+            lobbyHero.name = "Lobby Hero";
+            UpdateLobbyHero();
             var start = Button(lobby.transform,"Start",UIText.Get("common.start"),new Vector2(260,25),new Vector2(450,130),"UI_Medium_Cream",ShowNameEntry);
             var startLabel = start.GetComponentInChildren<TMP_Text>();
             startLabel.fontSize = startLabel.fontSizeMax = 40;
@@ -316,23 +319,33 @@ namespace CloudHop
 
             Picture(characterSelection.transform,"UI_Banner_Cream_Blank",new Vector2(0,290),new Vector2(650,125));
             Label(characterSelection.transform,UIText.Get("character.title"),new Vector2(0,290),new Vector2(550,70),32,Ink);
-            characterChoices=new TMP_Text[assets.characters.Length];
-            selectionMarks=new GameObject[assets.characters.Length];
-            for(int i=0;i<assets.characters.Length;i++)
+            characterChoices = new TMP_Text[assets.characters.Length];
+            selectionMarks = new GameObject[assets.characters.Length];
+            for (int i = 0; i < assets.characters.Length; i++)
             {
-                int index=i;
-                float x=(i-1)*340;
-                Picture(characterSelection.transform,"UI_Decoration_Cloud",new Vector2(x,-112),new Vector2(280,85));
-                var portrait=Picture(characterSelection.transform,null,new Vector2(x,45),new Vector2(270,310));
-                portrait.sprite=assets.characters[i].sprite;
-                var pick=portrait.gameObject.AddComponent<Button>();
-                portrait.raycastTarget=true;
-                pick.onClick.AddListener(()=>SelectCharacter(index));
-                var nav=pick.navigation;nav.mode=Navigation.Mode.None;pick.navigation=nav;
-                Label(characterSelection.transform,UIText.Get("character.name."+i),new Vector2(x,-179),new Vector2(310,40),25,Color.white);
-                var button=Button(characterSelection.transform,"Character "+i,UIText.Get("character.select"),new Vector2(x,-239),new Vector2(260,65),"UI_Large_White",()=>SelectCharacter(index));
-                characterChoices[i]=button.GetComponentInChildren<TMP_Text>();
-                selectionMarks[i]=Picture(button.transform,"UI_Checkbox_Checked",new Vector2(86,0),new Vector2(34,34)).gameObject;
+                int index = i;
+                float x = (i - 1) * 340;
+                var pick = Button(characterSelection.transform, "Character " + i, null,
+                    new Vector2(x, 0), new Vector2(310, 410), null, () => SelectCharacter(index));
+                var glow = Picture(pick.transform, null, new Vector2(5, 26), new Vector2(355, 418));
+                glow.name = "Portrait Glow";
+                glow.sprite = HudArt.PortraitGlow;
+                glow.preserveAspect = false;
+                pick.gameObject.AddComponent<CharacterHighlight>().SetGlow(glow);
+
+                var portrait = Picture(pick.transform, null, new Vector2(0, 26), new Vector2(310, 310));
+                portrait.name = "Portrait";
+                portrait.sprite = assets.characters[i].sprite;
+                pick.targetGraphic = portrait;
+                var colors = pick.colors;
+                colors.highlightedColor = colors.selectedColor = Color.white;
+                pick.colors = colors;
+
+                var label = Label(pick.transform, UIText.Get("character.name." + i),
+                    new Vector2(0, -172), new Vector2(260, 48), 28, Color.white);
+                characterChoices[i] = label;
+                selectionMarks[i] = Picture(label.transform, "UI_Checkbox_Checked",
+                    new Vector2(-label.preferredWidth * .5f - 24, 0), new Vector2(38, 38)).gameObject;
             }
             Button(characterSelection.transform,"Character Back",UIText.Get("common.back"),new Vector2(-180,-320),new Vector2(260,70),"UI_Medium_Cream",ShowLobby);
             Button(characterSelection.transform,"Character Play",UIText.Get("common.start"),new Vector2(180,-320),new Vector2(300,75),"UI_Large_Cyan",BeginCharacterPlay);

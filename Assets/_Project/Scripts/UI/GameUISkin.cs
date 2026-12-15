@@ -44,12 +44,17 @@ namespace CloudHop
             var meter = chargeFill.transform.parent;
             boostBadge = Art(meter, "BoostBadge", new Vector2(-244,0), new Vector2(94,94));
             boostGlint = Picture(boostBadge.transform, "UI_Sparkles", new Vector2(-31,29), new Vector2(42,42));
-            var countPlate = Art(boostBadge.transform, "InfoPanel", new Vector2(29,-43), new Vector2(72,34));
-            boostCharges = Label(countPlate.transform, "", Vector2.zero, new Vector2(64,31), 26, Ink);
+            var countRim = Rounded(boostBadge.transform, "Dash Count Rim", new Vector2(0, -40),
+                new Vector2(70, 32), new Color(1f, .79f, .24f));
+            var countPlate = Rounded(countRim, "Dash Count Plate", Vector2.zero, new Vector2(66, 28), Ink);
+            boostCharges = Label(countPlate, "", Vector2.zero, new Vector2(60, 30), 29, Color.white);
+            boostCharges.name = "Dash Count";
+            boostCharges.alignment = TextAlignmentOptions.Midline;
+            boostCharges.fontSizeMin = 20;
             boostBadge.gameObject.SetActive(false);
             MinimalLabel(comboNotice,Vector2.zero,new Vector2(310,36),22);
             progressLabel.gameObject.SetActive(false);
-            CompactMeter(progressFill,new Vector2(0,310),new Vector2(220,5));
+            CompactMeter(progressFill,new Vector2(0,310),new Vector2(240,14));
             CompactMeter(chargeFill,new Vector2(0,-320),new Vector2(280,14));
             var slider = settings.GetComponentInChildren<Slider>(true);
             var track = (RectTransform)slider.transform;
@@ -93,7 +98,7 @@ namespace CloudHop
                 track.anchoredPosition = position;
                 track.sizeDelta = size;
                 var progressTrack = track.GetComponent<Image>();
-                progressTrack.sprite = null;
+                progressTrack.sprite = fill.sprite;
                 progressTrack.type = Image.Type.Simple;
                 progressTrack.color = new Color(.12f, .25f, .38f, .3f);
                 fill.rectTransform.anchorMin = Vector2.zero;

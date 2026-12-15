@@ -8,19 +8,45 @@ namespace CloudHop
         private readonly List<LineRenderer> arcs = new List<LineRenderer>();
         private StageCourse course;
         private Material material;
+        private Texture2D dashPattern;
+
+        // One rounded dash per tile, with a transparent gap on either side.
+        private static Texture2D CreateDashPattern()
+        {
+            var pattern = new Texture2D(32, 6, TextureFormat.RGBA32, false)
+            {
+                wrapModeU = TextureWrapMode.Repeat,
+                wrapModeV = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            for (int y = 0; y < pattern.height; y++)
+            for (int x = 0; x < pattern.width; x++)
+            {
+                float dx = Mathf.Max(0, Mathf.Abs(x - 15.5f) - 6f);
+                float distance = new Vector2(dx, y - 2.5f).magnitude;
+                pattern.SetPixel(x, y, new Color(1, 1, 1, Mathf.Clamp01(3.5f - distance)));
+            }
+            pattern.Apply(false, true);
+            return pattern;
+        }
+
         public void Configure(StageCourse source)
         {
             if (course != null) return;
             course = source;
-            material = new Material(Shader.Find("Sprites/Default"));
+            dashPattern = CreateDashPattern();
+            material = new Material(Shader.Find("Sprites/Default")) { mainTexture = dashPattern };
             foreach (var route in course.Definition.choiceRoutes)
             {
                 var arc = new GameObject("Optional boost route " + route.launchIndex).AddComponent<LineRenderer>();
                 arc.transform.SetParent(transform, false);
                 arc.sharedMaterial = material;
                 arc.useWorldSpace = true; arc.positionCount = 24;
-                arc.startWidth = arc.endWidth = .035f;
-                arc.startColor = arc.endColor = new Color(1, .87f, .25f, .5f);
+                // Tile by world distance so moving platforms don't stretch the dashes.
+                arc.textureMode = LineTextureMode.Tile;
+                arc.textureScale = new Vector2(1f / .36f, 1f);
+                arc.startWidth = arc.endWidth = .06f;
+                arc.startColor = arc.endColor = new Color(1, .87f, .25f, .7f);
                 arc.sortingOrder = 2;
                 arcs.Add(arc);
             }
@@ -42,6 +68,10 @@ namespace CloudHop
                 }
             }
         }
-        private void OnDestroy() { if (material != null) Destroy(material); }
+        private void OnDestroy()
+        {
+            if (material != null) Destroy(material);
+            if (dashPattern != null) Destroy(dashPattern);
+        }
     }
 }

@@ -40,6 +40,12 @@ namespace CloudHop
         public void Refresh()
         {
             if(artwork==null || mechanic==null || frames==null || frames.Length!=10)return;
+            // The runtime vortex owns the wind renderer. Keep the placement preview in the editor.
+            if(mechanic is WindZone && Application.isPlaying)
+            {
+                if(marker!=null)marker.forceRenderingOff=true;
+                return;
+            }
             if(clock==null)clock=GetComponentInParent<StageMechanics>();
             float time=clock==null ? 0 : clock.Elapsed;
             bool enabled=clock==null || clock.Enabled;
